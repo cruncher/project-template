@@ -111,8 +111,18 @@ THUMBNAIL_ALIASES = {
     }
 }
 
+# Development placeholder only. This value is public: anyone who reads the
+# repository can sign values with it, and password-reset tokens and session
+# cookies are signed with SECRET_KEY.
+#
+# Every deployment MUST override SECRET_KEY in the untracked settings/local.py
+# (the production template, local.py-prod-template, leaves it to that file).
+# apps.cruncher.checks raises a system-check error when a non-DEBUG deployment
+# still runs on this placeholder, so `manage.py check` and `manage.py migrate`
+# fail on a deploy that forgot the override.
+SECRET_KEY_PLACEHOLDER = "unsecure-secret-key"
+SECRET_KEY = SECRET_KEY_PLACEHOLDER
 
-SECRET_KEY = "unsecure-secret-key"
 TEST_RUNNER = "django.test.runner.DiscoverRunner"
 
 
