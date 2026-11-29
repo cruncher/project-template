@@ -99,4 +99,4 @@ urlpatterns += [path("django-check-seo/", include("django_check_seo.urls"))]
 {%- endif %}
 
 
-handler404 = "{{cookiecutter.project_slug}}.views.custom_404"
+# handler404 = "{{cookiecutter.project_slug}}.views.custom_404"
