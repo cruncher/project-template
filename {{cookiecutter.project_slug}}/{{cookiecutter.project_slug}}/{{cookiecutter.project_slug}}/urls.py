@@ -75,7 +75,7 @@ if "rosetta" in settings.INSTALLED_APPS:
 urlpatterns += [
     path('documents/', include(wagtaildocs_urls)),
 ]
-urlpatterns = i18n_patterns(
+urlpatterns += i18n_patterns(
     re_path(r"^admin/", include(wagtailadmin_urls)),
     path("django-admin/", admin.site.urls),
     path('', include(wagtail_urls)),

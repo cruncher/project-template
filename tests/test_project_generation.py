@@ -1,6 +1,7 @@
 import os
 import pytest
 import random
+import subprocess
 @pytest.fixture
 def context():
     return {
@@ -54,3 +55,47 @@ def test_default_project_generation(cookies, context, context_override):
 
     assert result.project_path.name == context.get("project_slug")
     assert result.project_path.is_dir()
+
+
+# Routes declared before the CMS block in urls.py, which every CMS choice must keep.
+SHARED_URL_NAMES = [
+    "auth.login",
+    "auth.logout",
+    "users.password_reset",
+    "set_language",
+    "impersonate-list",
+    "queues_home",
+]
+
+
+@pytest.mark.parametrize("cms", ["Wagtail", "DjangoCMS", "None"])
+def test_shared_urls_are_routed(cookies, context, cms):
+    context.update({
+        "project_slug": context["project_slug"] + "_" + str(random.randint(1, 9999)),
+        "cms": cms,
+        "include_news_app": False,
+        "add_submodule_bolt": False,
+        "add_submodule_fn": False,
+        "add_submodule_dom": False,
+        "add_submodule_slideshow": False,
+    })
+    result = cookies.bake(extra_context=context)
+    assert result.exit_code == 0
+
+    url_names = list(SHARED_URL_NAMES)
+    if cms == "Wagtail":
+        url_names.append("wagtaildocs_serve")
+    script = (
+        "from django.urls import get_resolver\n"
+        "names = set(get_resolver().reverse_dict.keys())\n"
+        f"print(sorted(n for n in {url_names!r} if n not in names))\n"
+    )
+    python = os.path.join(result.project_path, ".venv", "bin", "python")
+    manage = os.path.join(result.project_path, result.project_path.name, "manage.py")
+    output = subprocess.run(
+        [python, manage, "shell", "-c", script],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert output.strip().splitlines()[-1] == "[]"
